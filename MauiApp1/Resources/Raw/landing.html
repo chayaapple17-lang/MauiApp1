@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PROBUILD - חומרי בניין וניהול חכם</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --card-border: #334155;
+            --amber: #f59e0b;
+            --amber-hover: #d97706;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding-bottom: 30px; }
+
+        /* סרגל עליון תואם לתמונה */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-icon {
+            background: var(--amber);
+            color: var(--bg-dark);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+        }
+        .brand-text h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.5px; color: white; line-height: 1; }
+        .brand-text span { font-size: 11px; color: var(--text-muted); }
+
+        .sos-top-btn {
+            background: var(--amber);
+            color: var(--bg-dark);
+            border: none;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .back-btn {
+            background: var(--card-dark);
+            color: white;
+            border: 1px solid var(--card-border);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* ניהול חלונות */
+        .screen { display: none; padding: 20px; max-width: 540px; margin: 0 auto; animation: fadeIn 0.25s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* עיצוב מסך הבית בדיוק כמו בתמונה */
+        .hero-section { text-align: center; padding: 16px 0 24px; }
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--amber);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .hero-title { font-size: 30px; font-weight: 900; line-height: 1.25; margin-bottom: 14px; }
+        .hero-title span { color: var(--amber); display: block; }
+        .hero-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px; padding: 0 8px; }
+
+        .btn-amber-main {
+            width: 100%;
+            background: var(--amber);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
+        }
+        .btn-dark-outline {
+            width: 100%;
+            background: var(--card-dark);
+            color: white;
+            border: 1px solid var(--card-border);
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* כפתורי ניווט נוספים במסך הבית */
+        .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .nav-tile {
+            background: var(--card-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .nav-tile:active { border-color: var(--amber); }
+        .nav-tile-icon { font-size: 24px; margin-bottom: 6px; }
+        .nav-tile-title { font-size: 14px; font-weight: 700; color: white; }
+        .nav-tile-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        /* כפתור ציר זמן מוסתר עד להתחברות */
+        .timeline-unlocked-btn {
+            display: none;
+            width: 100%;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 14px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+        }
+
+        /* שורת סטטיסטיקות תחתונה כמו בתמונה */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-top: 1px solid var(--card-border);
+            padding-top: 18px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .stat-val { font-size: 20px; font-weight: 900; color: white; }
+        .stat-val.amber { color: var(--amber); }
+        .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        /* כרטיסים וטפסים בחלונות הפנימיים */
+        .dark-card {
+            background: var(--card-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .page-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: white; }
+        .page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5; }
+
+        label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--amber); }
+
+        .error-msg { color: #fca5a5; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; display: none; }
+        .success-msg { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); padding: 12px; border-radius: 10px; font-size: 14px; margin-top: 14px; display: none; line-height: 1.5; }
+
+        /* אנימציית סריקת מצלמה */
+        .scan-container { position: relative; border-radius: 12px; overflow: hidden; margin-top: 12px; display: none; border: 2px solid var(--amber); }
+        .scan-container img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+        .scan-line {
+            position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: var(--amber);
+            box-shadow: 0 0 15px var(--amber), 0 0 30px var(--amber);
+            animation: scanMove 2s infinite ease-in-out;
+        }
+        @keyframes scanMove { 0% { top: 0%; } 50% { top: 96%; } 100% { top: 0%; } }
+        .scan-badge { position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); color: var(--amber); padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+
+        /* חנות חומרים */
+        .store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .item-card { background: var(--card-dark); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+        .item-icon { font-size: 34px; text-align: center; background: var(--bg-dark); padding: 14px; border-radius: 10px; margin-bottom: 10px; }
+        .item-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+        .item-price { font-size: 17px; font-weight: 900; color: var(--amber); margin-bottom: 8px; }
+        .btn-small { background: var(--amber); color: var(--bg-dark); border: none; padding: 8px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; width: 100%; }
+
+        /* פרויקטים */
+        .proj-card { background: var(--card-dark); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+        .proj-card:active { border-color: var(--amber); }
+        .ba-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+        .ba-panel { background: var(--bg-dark); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; text-align: center; }
+        .ba-tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 8px; }
+
+        /* ציר זמן */
+        .tl-wrap { border-right: 2px solid var(--amber); padding-right: 18px; margin-right: 8px; }
+        .tl-step { position: relative; margin-bottom: 20px; }
+        .tl-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--amber); position: absolute; right: -26px; top: 3px; border: 3px solid var(--bg-dark); }
+        .tl-dot.done { background: var(--success); }
+    </style>
+</head>
+<body>
+
+    <!-- סרגל עליון זהה לתמונה -->
+    <nav class="navbar">
+        <div class="brand" onclick="goHome()" style="cursor:pointer;">
+            <div class="brand-text" style="text-align:right;">
+                <h1>PROBUILD</h1>
+                <span>חומרי בניין וניהול חכם</span>
+            </div>
+            <div class="brand-icon">🏗️</div>
+        </div>
+
+        <button class="sos-top-btn" id="topSosBtn" onclick="openScreen('sos')">⚡ קריאת SOS לקבלנים</button>
+        <button class="back-btn" id="topBackBtn" onclick="goHome()">חזרה למסך הבית ➔</button>
+    </nav>
+
+    <!-- ================= 1. מסך הבית (תואם לתמונה + כפתורים חדשים) ================= -->
+    <div id="screen-home" class="screen active">
+        <div class="hero-section">
+            <div class="pill-badge">● הדור הבא של עולם הבנייה והשיפוצים</div>
+            <h2 class="hero-title">
+                כל חומרי הבניין, הצעות המחיר וניהול הפרויקט –
+                <span>בכף היד שלך.</span>
+            </h2>
+            <p class="hero-desc">
+                אפליקציה חכמה המחברת בין חנות חומרי הבניין, הקבלנים בשטח והלקוחות הפרטיים. קבלו הצעות מחיר לקריאות SOS תוך דקות, עקבו אחרי התקדמות השיפוץ בזמן אמת, וחשבו כמויות צבע וריצוף בצילום מצלמה פשוט.
+            </p>
+
+            <!-- כפתור המצלמה הראשי מהתמונה -->
+            <button class="btn-amber-main" onclick="openScreen('calc')">
+                📷 נסו את מחשבון הכמויות ומצלמת AI
+            </button>
+
+            <!-- כפתור ציר זמן שמופיע רק לאחר התחברות לקוח -->
+            <button class="timeline-unlocked-btn" id="homeTimelineBtn" onclick="openScreen('timeline')">
+                ⏳ ציר הזמן של הפרויקט שלי (פעיל)
+            </button>
+
+            <!-- רשת הכפתורים החדשים שביקשת -->
+            <div class="nav-grid">
+                <div class="nav-tile" onclick="openScreen('store')">
+                    <div class="nav-tile-icon">🛒</div>
+                    <div class="nav-tile-title">חנות חומרי בניין</div>
+                    <div class="nav-tile-sub">קטלוג מחירים והוספת חומרים</div>
+                </div>
+
+                <div class="nav-tile" onclick="openScreen('projects')">
+                    <div class="nav-tile-icon">🏛️</div>
+                    <div class="nav-tile-title">פרויקטים שביצענו</div>
+                    <div class="nav-tile-sub">בריכות, מרפסות ותוספות בנייה</div>
+                </div>
+
+                <div class="nav-tile" onclick="openScreen('quote')">
+                    <div class="nav-tile-icon">📋</div>
+                    <div class="nav-tile-title">בקשת הצעת מחיר</div>
+                    <div class="nav-tile-sub">תכנון מסודר לפרויקט חדש</div>
+                </div>
+
+                <div class="nav-tile" onclick="openScreen('login')">
+                    <div class="nav-tile-icon">🔐</div>
+                    <div class="nav-tile-title" id="loginTileTitle">התחברות לקוחות</div>
+                    <div class="nav-tile-sub" id="loginTileSub">כניסה למעקב פרויקט קיים</div>
+                </div>
+            </div>
+
+            <!-- שורת סטטיסטיקות תחתונה מהתמונה -->
+            <div class="stats-bar">
+                <div>
+                    <div class="stat-val">15 דק'</div>
+                    <div class="stat-lbl">מענה לקריאות SOS</div>
+                </div>
+                <div>
+                    <div class="stat-val amber">100%</div>
+                    <div class="stat-lbl">שקיפות בציר הזמן</div>
+                </div>
+                <div>
+                    <div class="stat-val">AI</div>
+                    <div class="stat-lbl">חישוב חומרים חכם</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 2. חלון קריאת SOS ================= -->
+    <div id="screen-sos" class="screen">
+        <div class="dark-card" style="border-top: 4px solid var(--danger);">
+            <h2 class="page-title" style="color: #f87171;">⚡ קריאת SOS דחופה לקבלנים</h2>
+            <p class="page-sub">נתקעתם בלי חומר באמצע עבודה? מלאו פרטים ונחזור אליכם תוך 15 דקות.</p>
+
+            <div id="sosError" class="error-msg"></div>
+
+            <label>שם הקבלן / איש קשר:</label>
+            <input type="text" id="sosName" placeholder="הכנס שם מלא">
+
+            <label>טלפון נייד (10 ספרות):</label>
+            <input type="tel" id="sosPhone" placeholder="050-0000000" maxlength="11">
+
+            <label>כתובת האתר / הפרויקט:</label>
+            <input type="text" id="sosAddr" placeholder="עיר ורחוב">
+
+            <label>פירוט החומרים הדחופים:</label>
+            <textarea id="sosDesc" rows="3" placeholder="לדוגמה: חסרים 5 שקי דבק קרמיקה ו-2 דליי רובה..."></textarea>
+
+            <button class="btn-amber-main" style="background: var(--danger); color: white;" onclick="validateAndSend('sos')">שגר קריאת SOS מיידית</button>
+            <div id="sosSuccess" class="success-msg"></div>
+        </div>
+    </div>
+
+    <!-- ================= 3. מחשבון מצלמה וסריקת חדר AI ================= -->
+    <div id="screen-calc" class="screen">
+        <div class="dark-card">
+            <h2 class="page-title">📷 סורק חדרים ומחשבון כמויות</h2>
+            <p class="page-sub">צלמו את החדר או העלו תמונה מהגלריה. המערכת תסרוק את האזור ותחשב כמה אריחים או צבע תצטרכו לקנות.</p>
+
+            <label>1. צלם חדר או בחר תמונה מהגלריה:</label>
+            <input type="file" accept="image/*" id="cameraInput" onchange="handleRoomScan(event)">
+
+            <!-- תצוגת סריקת AI על התמונה -->
+            <div class="scan-container" id="scanBox">
+                <img id="scannedImg" src="">
+                <div class="scan-line" id="scanLine"></div>
+                <div class="scan-badge" id="scanStatusText">🔍 סורק מידות חדר...</div>
+            </div>
+
+            <div style="margin-top: 16px;">
+                <label>2. מה תרצה לחשב עבור האזור שצולם?</label>
+                <select id="calcCategory" onchange="switchCalcMode()">
+                    <option value="tiles">ריצוף החדר (חישוב כמות מרצפות)</option>
+                    <option value="paint">צביעת קירות החדר (חישוב דליי צבע)</option>
+                </select>
+            </div>
+
+            <div id="tilesSettings">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div>
+                        <label>שטח החדר שזוהה (מ"ר):</label>
+                        <input type="number" id="detectedArea" placeholder="לדוגמה: 20">
+                    </div>
+                    <div>
+                        <label>גודל מרצפת מבוקש:</label>
+                        <select id="tileSize">
+                            <option value="1.0">מרצפת מטר (100x100 ס"מ)</option>
+                            <option value="0.64">מרצפת 80x80 ס"מ</option>
+                            <option value="0.36">מרצפת 60x60 ס"מ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="paintSettings" style="display:none;">
+                <label>שטח הקירות לצביעה שזוהה (במ"ר):</label>
+                <input type="number" id="detectedWallArea" placeholder="לדוגמה: 45">
+            </div>
+
+            <button class="btn-amber-main" onclick="calculateSmartMaterials()">חשב המלצת קנייה מהחנות</button>
+            <div id="calcSuccess" class="success-msg"></div>
+        </div>
+    </div>
+
+    <!-- ================= 4. חנות חומרי בניין + הוספת מוצרים ================= -->
+    <div id="screen-store" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div>
+                <h2 class="page-title" style="margin:0;">🛒 חנות חומרי בניין</h2>
+                <p style="font-size:12px; color:var(--text-muted);">מלאי זמין להזמנה מיידית</p>
+            </div>
+            <button class="sos-top-btn" onclick="toggleAddProductForm()">+ הוסף מוצר</button>
+        </div>
+
+        <!-- טופס הוספת מוצר חדש לחנות (לשימושך) -->
+        <div id="addProductCard" class="dark-card" style="display:none; border-color: var(--amber);">
+            <h3 style="font-size:16px; margin-bottom:12px; color:var(--amber);">הוספת חומר בניין חדש לחנות</h3>
+            <label>שם המוצר:</label>
+            <input type="text" id="newProdName" placeholder="לדוגמה: מלט לבן 25 ק״ג">
+            <label>מחיר (בשקלים):</label>
+            <input type="number" id="newProdPrice" placeholder="לדוגמה: 55">
+            <label>אייקון מייצג:</label>
+            <select id="newProdIcon">
+                <option value="🧱">🧱 בלוקים / דבק / מלט</option>
+                <option value="🪣">🪣 דלי צבע / איטום</option>
+                <option value="📐">📐 מרצפות / קרמיקה</option>
+                <option value="🛠️">🛠️ כלי עבודה</option>
+            </select>
+            <button class="btn-amber-main" onclick="addNewProductToStore()">שמור והוסף לחנות</button>
+        </div>
+
+        <!-- רשת מוצרים בחנות -->
+        <div class="store-grid" id="storeProductsGrid">
+            <div class="item-card">
+                <div>
+                    <div class="item-icon">📐</div>
+                    <div class="item-name">מרצפת גרניט פורצלן מטר על מטר (100x100)</div>
+                </div>
+                <div>
+                    <div class="item-price">₪119 / מ"ר</div>
+                    <button class="btn-small" onclick="orderItem('מרצפת 100x100')">הזמן מהחנות</button>
+                </div>
+            </div>
+
+            <div class="item-card">
+                <div>
+                    <div class="item-icon">🪣</div>
+                    <div class="item-name">דלי צבע אקרילי סופרקריל 18 ליטר</div>
+                </div>
+                <div>
+                    <div class="item-price">₪249</div>
+                    <button class="btn-small" onclick="orderItem('דלי צבע 18 ליטר')">הזמן מהחנות</button>
+                </div>
+            </div>
+
+            <div class="item-card">
+                <div>
+                    <div class="item-icon">🧱</div>
+                    <div class="item-name">דבק קרמיקה חזק במיוחד C2TE - שק 25 ק"ג</div>
+                </div>
+                <div>
+                    <div class="item-price">₪45</div>
+                    <button class="btn-small" onclick="orderItem('דבק קרמיקה 25 ק״ג')">הזמן מהחנות</button>
+                </div>
+            </div>
+
+            <div class="item-card">
+                <div>
+                    <div class="item-icon">💧</div>
+                    <div class="item-name">חומר איטום צמנטי דו-רכיבי למרפסות ובריכות</div>
+                </div>
+                <div>
+                    <div class="item-price">₪165</div>
+                    <button class="btn-small" onclick="orderItem('חומר איטום צמנטי')">הזמן מהחנות</button>
+                </div>
+            </div>
+        </div>
+        <div id="storeSuccess" class="success-msg"></div>
+    </div>
+
+    <!-- ================= 5. חלון פרויקטים שביצענו + פירוט לפני/אחרי ================= -->
+    <div id="screen-projects" class="screen">
+        <!-- רשימת פרויקטים לבחירה -->
+        <div id="projectsListView">
+            <h2 class="page-title">🏛️ פרויקטים נבחרים</h2>
+            <p class="page-sub">לחצו על כל פרויקט כדי לצפות בדוגמאות, תמונות לפני ואחרי ומפרט העבודה.</p>
+
+            <div class="proj-card" onclick="openProjectDetail('pool')">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div style="font-size:34px;">🏊‍♂️</div>
+                    <div>
+                        <h3 style="font-size:16px; color:white;">פרויקט בית פרטי עם בריכה</h3>
+                        <p style="font-size:12px; color:var(--text-muted);">חיפוי פסיפס, איטום מלא וריצוף חוץ מונע החלקה</p>
+                    </div>
+                </div>
+                <span style="color:var(--amber); font-weight:bold;">צפה ➔</span>
+            </div>
+
+            <div class="proj-card" onclick="openProjectDetail('balcony')">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div style="font-size:34px;">🌿</div>
+                    <div>
+                        <h3 style="font-size:16px; color:white;">פרויקט שדרוג וריצוף מרפסת שמש</h3>
+                        <p style="font-size:12px; color:var(--text-muted);">פירוק ריצוף ישן, איטום מחדש ואריחי מטר על מטר</p>
+                    </div>
+                </div>
+                <span style="color:var(--amber); font-weight:bold;">צפה ➔</span>
+            </div>
+
+            <div class="proj-card" onclick="openProjectDetail('floor')">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div style="font-size:34px;">🏗️</div>
+                    <div>
+                        <h3 style="font-size:16px; color:white;">פרויקט הוספת קומה ובנייה קלה</h3>
+                        <p style="font-size:12px; color:var(--text-muted);">שלד, בלוקים, טיח, חשמל וגמר ברמה הגבוהה ביותר</p>
+                    </div>
+                </div>
+                <span style="color:var(--amber); font-weight:bold;">צפה ➔</span>
+            </div>
+        </div>
+
+        <!-- תצוגת עומק לפרויקט שנבחר (לפני ואחרי) -->
+        <div id="projectDetailView" style="display:none;">
+            <button class="btn-dark-outline" onclick="closeProjectDetail()" style="margin-bottom:14px;">➔ חזרה לכל הפרויקטים</button>
+            <div class="dark-card">
+                <span class="pill-badge" id="projDetailTag">פרויקט גמר</span>
+                <h2 class="page-title" id="projDetailTitle">כותרת הפרויקט</h2>
+                <p class="page-sub" id="projDetailDesc">תיאור הפרויקט</p>
+
+                <h4 style="font-size:14px; color:var(--amber); margin-bottom:8px;">השוואת לפני ואחרי בשטח:</h4>
+                <div class="ba-box">
+                    <div class="ba-panel">
+                        <span class="ba-tag" style="background:#334155; color:#cbd5e1;">לפני העבודה</span>
+                        <div style="font-size:42px; margin:8px 0;" id="projBeforeIcon">🏚️</div>
+                        <p style="font-size:12px; color:var(--text-muted);" id="projBeforeText">מצב התחלתי</p>
+                    </div>
+                    <div class="ba-panel" style="border-color: var(--amber);">
+                        <span class="ba-tag" style="background:var(--amber); color:var(--bg-dark);">אחרי מסירה</span>
+                        <div style="font-size:42px; margin:8px 0;" id="projAfterIcon">✨</div>
+                        <p style="font-size:12px; color:white;" id="projAfterText">תוצאה סופית</p>
+                    </div>
+                </div>
+
+                <button class="btn-amber-main" onclick="openScreen('quote')">רוצה פרויקט כזה? בקש הצעת מחיר</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 6. חלון הצעת מחיר רגילה ================= -->
+    <div id="screen-quote" class="screen">
+        <div class="dark-card">
+            <h2 class="page-title">📋 בקשת הצעת מחיר מסודרת</h2>
+            <p class="page-sub">השאירו פרטים מדויקים ונכין עבורכם הצעת מחיר מפורטת לחומרים או לעבודה.</p>
+
+            <div id="quoteError" class="error-msg"></div>
+
+            <label>שם מלא:</label>
+            <input type="text" id="quoteName" placeholder="ישראל ישראלי">
+
+            <label>מספר טלפון נייד (10 ספרות):</label>
+            <input type="tel" id="quotePhone" placeholder="052-0000000" maxlength="11">
+
+            <label>סוג העבודה:</label>
+            <select id="quoteType">
+                <option>בנייה / הוספת קומה</option>
+                <option>בריכה ופיתוח חוץ</option>
+                <option>שיפוץ וריצוף דירה / מרפסת</option>
+                <option>הזמנת חומרי בניין מרוכזת</option>
+            </select>
+
+            <label>פרטים נוספים ומידות:</label>
+            <textarea id="quoteDesc" rows="3" placeholder="תארו בקצרה את הפרויקט..."></textarea>
+
+            <button class="btn-amber-main" onclick="validateAndSend('quote')">שלח בקשה להצעת מחיר</button>
+            <div id="quoteSuccess" class="success-msg"></div>
+        </div>
+    </div>
+
+    <!-- ================= 7. חלון התחברות לקוחות רשומים ================= -->
+    <div id="screen-login" class="screen">
+        <div class="dark-card">
+            <h2 class="page-title">🔐 כניסת לקוחות רשומים</h2>
+            <p class="page-sub">לקוח קיים עם פרויקט פעיל? התחבר כדי לפתוח את גישת ציר הזמן שלך במסך הבית.</p>
+
+            <div id="loginError" class="error-msg"></div>
+
+            <label>שם הלקוח:</label>
+            <input type="text" id="loginName" placeholder="לדוגמה: משפחת לוי">
+
+            <label>מספר טלפון רשום במערכת (10 ספרות):</label>
+            <input type="tel" id="loginPhone" placeholder="050-1234567" maxlength="11">
+
+            <button class="btn-amber-main" onclick="performClientLogin()">התחבר ופתח ציר זמן</button>
+        </div>
+    </div>
+
+    <!-- ================= 8. חלון ציר זמן (נפתח רק למחוברים) ================= -->
+    <div id="screen-timeline" class="screen">
+        <div class="dark-card" style="border-color: var(--success);">
+            <span class="pill-badge" style="color:var(--success); border-color:var(--success);">● מחובר לפרויקט פעיל</span>
+            <h2 class="page-title" id="tlClientTitle">הפרויקט של משפחת לוי</h2>
+            <p class="page-sub">עדכון חי מהשטח • התקדמות כללית: 70%</p>
+
+            <div class="tl-wrap">
+                <div class="tl-step">
+                    <div class="tl-dot done"></div>
+                    <div style="font-size:11px; color:var(--success); font-weight:bold;">הושלם ✓</div>
+                    <h4 style="font-size:15px; margin:2px 0;">שלב 1: הכנת תשתיות ואיטום</h4>
+                    <p style="font-size:12px; color:var(--text-muted);">בוצע איטום מלא ובדיקת הצפה תקנית.</p>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-dot done"></div>
+                    <div style="font-size:11px; color:var(--success); font-weight:bold;">הושלם ✓</div>
+                    <h4 style="font-size:15px; margin:2px 0;">שלב 2: אספקת חומרים מהחנות</h4>
+                    <p style="font-size:12px; color:var(--text-muted);">כל המרצפות (100x100) והדבקים סופקו לאתר.</p>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-dot"></div>
+                    <div style="font-size:11px; color:var(--amber); font-weight:bold;">מתבצע כעת ●</div>
+                    <h4 style="font-size:15px; margin:2px 0;">שלב 3: ריצוף וחיפוי קירות</h4>
+                    <p style="font-size:12px; color:var(--text-muted);">הצוות בשטח מסיים את הריצוף המרכזי.</p>
+                </div>
+                <div class="tl-step" style="opacity:0.5;">
+                    <div class="tl-dot" style="background:#64748b;"></div>
+                    <div style="font-size:11px; color:var(--text-muted);">השלב הבא</div>
+                    <h4 style="font-size:15px; margin:2px 0;">שלב 4: צביעה סופית ומסירה</h4>
+                    <p style="font-size:12px; color:var(--text-muted);">צביעת גמר וניקיון יסודי.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ניווט בין מסכים
+        function openScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + id).classList.add('active');
+            document.getElementById('topSosBtn').style.display = 'none';
+            document.getElementById('topBackBtn').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function goHome() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-home').classList.add('active');
+            document.getElementById('topSosBtn').style.display = 'flex';
+            document.getElementById('topBackBtn').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        // פונקציית בדיקת תקינות מספר טלפון ישראלי (10 ספרות מתחיל ב-05)
+        function isValidIsraeliPhone(phone) {
+            var cleaned = phone.replace(/[-\s]/g, '');
+            return /^05\d{8}$/.test(cleaned);
+        }
+
+        // אימות ושליחת טפסים (SOS והצעת מחיר)
+        function validateAndSend(type) {
+            var name = document.getElementById(type + 'Name').value.trim();
+            var phone = document.getElementById(type + 'Phone').value.trim();
+            var desc = document.getElementById(type + 'Desc').value.trim();
+            var errBox = document.getElementById(type + 'Error');
+            var succBox = document.getElementById(type + 'Success');
+
+            errBox.style.display = 'none';
+            succBox.style.display = 'none';
+
+            if (name.length < 2) {
+                errBox.innerText = '⚠️ נא להזין שם מלא תקין (לפחות 2 תווים).';
+                errBox.style.display = 'block';
+                return;
+            }
+            if (!isValidIsraeliPhone(phone)) {
+                errBox.innerText = '⚠️ מספר הטלפון אינו תקין. נא להזין מספר נייד בעל 10 ספרות המתחיל ב-05 (לדוגמה: 050-1234567).';
+                errBox.style.display = 'block';
+                return;
+            }
+            if (desc.length < 4) {
+                errBox.innerText = '⚠️ נא לפרט בקצרה מה נדרש כדי שנוכל לעזור.';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            succBox.innerHTML = (type === 'sos')
+                ? '🚨 <strong>קריאת ה-SOS התקבלה!</strong> פרטיך (' + name + ' - ' + phone + ') הועברו בדחיפות ונחזור אליך תוך דקות.'
+                : '✅ <strong>הבקשה נשלחה בהצלחה!</strong> נחזור למספר ' + phone + ' עם הצעת מחיר מסודרת.';
+            succBox.style.display = 'block';
+        }
+
+        // התחברות לקוח ופתיחת כפתור ציר הזמן במסך הבית
+        function performClientLogin() {
+            var name = document.getElementById('loginName').value.trim();
+            var phone = document.getElementById('loginPhone').value.trim();
+            var errBox = document.getElementById('loginError');
+            errBox.style.display = 'none';
+
+            if (name.length < 2) {
+                errBox.innerText = '⚠️ נא להזין שם לקוח.';
+                errBox.style.display = 'block';
+                return;
+            }
+            if (!isValidIsraeliPhone(phone)) {
+                errBox.innerText = '⚠️ מספר טלפון לא תקין. הזן נייד תקין (10 ספרות, מתחיל ב-05).';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            // עדכון מסך הבית כך שיופיע כפתור ציר הזמן
+            document.getElementById('homeTimelineBtn').style.display = 'flex';
+            document.getElementById('loginTileTitle').innerText = 'מחובר: ' + name;
+            document.getElementById('loginTileSub').innerText = 'לחץ להחלפת משתמש';
+            document.getElementById('tlClientTitle').innerText = 'הפרויקט של ' + name;
+
+            openScreen('timeline');
+        }
+
+        // סריקת מצלמה וחישוב חומרים חכם
+        function handleRoomScan(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('scannedImg').src = reader.result;
+                document.getElementById('scanBox').style.display = 'block';
+                document.getElementById('scanLine').style.display = 'block';
+                document.getElementById('scanStatusText').innerText = '🔍 סורק גבולות חדר ומחשב שטח...';
+
+                // הדמיית סריקת AI שמזהה שטח חדר אוטומטית וממלאת אותו
+                setTimeout(function() {
+                    document.getElementById('scanLine').style.display = 'none';
+                    var estimatedSqm = Math.floor(Math.random() * (28 - 14 + 1)) + 14; // בין 14 ל-28 מ"ר
+                    document.getElementById('detectedArea').value = estimatedSqm;
+                    document.getElementById('detectedWallArea').value = estimatedSqm * 3;
+                    document.getElementById('scanStatusText').innerText = '✓ זוהה שטח רצפה משוער: כ-' + estimatedSqm + ' מ"ר (ניתן לעריכה)';
+                }, 1800);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function switchCalcMode() {
+            var mode = document.getElementById('calcCategory').value;
+            document.getElementById('tilesSettings').style.display = (mode === 'tiles') ? 'block' : 'none';
+            document.getElementById('paintSettings').style.display = (mode === 'paint') ? 'block' : 'none';
+        }
+
+        function calculateSmartMaterials() {
+            var mode = document.getElementById('calcCategory').value;
+            var resBox = document.getElementById('calcSuccess');
+
+            if (mode === 'tiles') {
+                var area = parseFloat(document.getElementById('detectedArea').value);
+                var tileSqm = parseFloat(document.getElementById('tileSize').value);
+                if (!area || area <= 0) { alert('נא לצלם חדר או להזין שטח במ"ר'); return; }
+
+                var areaWithWaste = area * 1.10; // תוספת 10% פחת
+                var tilesCount = Math.ceil(areaWithWaste / tileSqm);
+                var tileName = (tileSqm === 1.0) ? 'מרצפות מטר (100x100)' : 'מרצפות';
+
+                resBox.innerHTML = '📐 <strong>תוצאת סריקה וחישוב ריצוף:</strong><br>' +
+                    'עבור שטח של <strong>' + area + ' מ"ר</strong> (כולל 10% פחת = ' + areaWithWaste.toFixed(1) + ' מ"ר), ' +
+                    'מומלץ לרכוש מהחנות <strong>' + tilesCount + ' יחידות של ' + tileName + '</strong>.';
+            } else {
+                var wallArea = parseFloat(document.getElementById('detectedWallArea').value);
+                if (!wallArea || wallArea <= 0) { alert('נא לצלם חדר או להזין שטח קירות'); return; }
+                var buckets = Math.ceil(wallArea / 35);
+                resBox.innerHTML = '🎨 <strong>תוצאת סריקה וחישוב צבע:</strong><br>' +
+                    'עבור שטח קירות של <strong>' + wallArea + ' מ"ר</strong>, תצטרך לקנות מהחנות <strong>' + buckets + ' דליי צבע (18 ליטר)</strong> לכיסוי מלא בשתי שכבות.';
+            }
+            resBox.style.display = 'block';
+        }
+
+        // ניהול חנות חומרי בניין
+        function toggleAddProductForm() {
+            var card = document.getElementById('addProductCard');
+            card.style.display = (card.style.display === 'none') ? 'block' : 'none';
+        }
+
+        function addNewProductToStore() {
+            var name = document.getElementById('newProdName').value.trim();
+            var price = document.getElementById('newProdPrice').value.trim();
+            var icon = document.getElementById('newProdIcon').value;
+
+            if (!name || !price || price <= 0) {
+                alert('נא למלא שם מוצר ומחיר תקין');
+                return;
+            }
+
+            var grid = document.getElementById('storeProductsGrid');
+            var newCard = document.createElement('div');
+            newCard.className = 'item-card';
+            newCard.innerHTML = '<div><div class="item-icon">' + icon + '</div><div class="item-name">' + name + '</div></div>' +
+                                '<div><div class="item-price">₪' + price + '</div><button class="btn-small" onclick="orderItem(\'' + name + '\')">הזמן מהחנות</button></div>';
+            grid.prepend(newCard);
+
+            document.getElementById('newProdName').value = '';
+            document.getElementById('newProdPrice').value = '';
+            document.getElementById('addProductCard').style.display = 'none';
+        }
+
+        function orderItem(itemName) {
+            var box = document.getElementById('storeSuccess');
+            box.innerHTML = '🛒 המוצר <strong>' + itemName + '</strong> נבחר! ניתן לאסוף אותו מהחנות או לצרף להזמנה.';
+            box.style.display = 'block';
+        }
+
+        // פרטי פרויקטים (לפני ואחרי)
+        var projectsData = {
+            pool: {
+                tag: 'בריכות ופיתוח חוץ',
+                title: 'פרויקט בית פרטי עם בריכה',
+                desc: 'בניית בריכת שחייה פרטית כולל יציקות, איטום צמנטי דו-רכיבי, חיפוי פסיפס וריצוף היקפי מונע החלקה.',
+                bIcon: '🏜️', bText: 'חצר חולית חשופה לפני תחילת החפירה והתשתיות',
+                aIcon: '🏊‍♂️', aText: 'בריכה מרוצפת ומוכנה עם דק וריצוף יוקרתי מסביב'
+            },
+            balcony: {
+                tag: 'שיפוץ מרפסות',
+                title: 'פרויקט שדרוג וריצוף מרפסת',
+                desc: 'פירוק ריצוף ישן שסבל מרטיבות, ביצוע שיפועים ואיטום מחדש, וריצוף באריחי גרניט פורצלן מטר על מטר.',
+                bIcon: '🧱', bText: 'ריצוף ישן וסדוק עם בעיות ניקוז',
+                aIcon: '🌿', aText: 'מרפסת מעוצבת עם אריחי ענק ותאורת חוץ'
+            },
+            floor: {
+                tag: 'תוספות בנייה',
+                title: 'פרויקט הוספת קומה מלאה',
+                desc: 'הקמת קומה נוספת הכוללת שלד, קירות בלוקים מבודדים, טיח חוץ ופנים, ריצוף וצבע.',
+                bIcon: '🏠', bText: 'גג חשוף לפני תחילת עבודות השלד',
+                aIcon: '🏢', aText: 'קומה חדשה ומרווחת מוכנה למגורים'
+            }
+        };
+
+        function openProjectDetail(key) {
+            var p = projectsData[key];
+            document.getElementById('projDetailTag').innerText = p.tag;
+            document.getElementById('projDetailTitle').innerText = p.title;
+            document.getElementById('projDetailDesc').innerText = p.desc;
+            document.getElementById('projBeforeIcon').innerText = p.bIcon;
+            document.getElementById('projBeforeText').innerText = p.bText;
+            document.getElementById('projAfterIcon').innerText = p.aIcon;
+            document.getElementById('projAfterText').innerText = p.aText;
+
+            document.getElementById('projectsListView').style.display = 'none';
+            document.getElementById('projectDetailView').style.display = 'block';
+        }
+
+        function closeProjectDetail() {
+            document.getElementById('projectDetailView').style.display = 'none';
+            document.getElementById('projectsListView').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
